@@ -30,6 +30,20 @@ component extends="testbox.system.BaseSpec" {
 				refused( { "1": 3, "3": -257, "-1": bytes( 256 ) }, "RSA key is incomplete" );
 			} );
 
+			it( "refuses an RSA key under 2048 bits, or with an even or unit exponent", () => {
+				var e65537 = binaryDecode( "010001", "hex" );
+				refused( { "1": 3, "3": -257, "-1": binaryDecode( "80" & repeatString( "00", 127 ), "hex" ), "-2": e65537 }, "RSA key is too short" );
+				refused( { "1": 3, "3": -257, "-1": binaryDecode( "7f" & repeatString( "ff", 255 ), "hex" ), "-2": e65537 }, "RSA key is too short" );
+				var n2048 = binaryDecode( "80" & repeatString( "00", 254 ) & "01", "hex" );
+				refused( { "1": 3, "3": -257, "-1": n2048, "-2": binaryDecode( "010000", "hex" ) }, "RSA key is malformed" );
+				refused( { "1": 3, "3": -257, "-1": n2048, "-2": binaryDecode( "01", "hex" ) }, "RSA key is malformed" );
+			} );
+
+			it( "takes a 2048-bit RSA key with exponent 65537", () => {
+				var cose = { "1": 3, "3": -257, "-1": binaryDecode( "80" & repeatString( "00", 254 ) & "01", "hex" ), "-2": binaryDecode( "010001", "hex" ) };
+				expect( new cbpasskeys.models.CoseKey().toSpki( cose ).algorithm ).toBe( -257 );
+			} );
+
 			it( "refuses a key type that doesn't go with its algorithm", () => {
 				refused( { "1": 1, "3": -7 }, "kind of key" );
 				refused( { "1": 2, "3": -35 }, "kind of key" );

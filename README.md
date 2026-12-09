@@ -219,7 +219,7 @@ On **registration**:
 - `clientDataJSON` has type `webauthn.create`, an allowed origin, and isn't from a cross-origin frame.
 - `authenticatorData` carries the SHA-256 of the rpId, the user-present flag (and the user-verified flag when that's required), backup flags that make sense together (backed up only if backup eligible), and attested credential data.
 - The credential id matches the one in `authenticatorData` and is at most 1023 bytes. It's stored in canonical base64url, whatever padding the browser sent.
-- `authenticatorData` carries the COSE key, which is one of the accepted algorithms and can be read. When the browser also sends an SPKI key, it must be the same key.
+- `authenticatorData` carries the COSE key, which is one of the accepted algorithms and can be read. An RSA key is at least 2048 bits, with an odd exponent of 3 or more. When the browser also sends an SPKI key, it must be the same key.
 - The user is still under `maxPerUser`.
 - The passkey isn't already registered to another user.
 
