@@ -409,6 +409,18 @@ component extends="testbox.system.BaseSpec" {
 				expect( store.findByCredentialId( racer.getCredentialId() ).signCount ).toBe( 7 )
 			} )
 
+			it( "refuses a sign-in without a userHandle when the options named no user", () => {
+				var answer = key.get( rp.signInOptions( sessionData ) )
+				structDelete( answer, "userHandle" )
+				refused( rp, sessionData, answer, "whose it is" )
+			} )
+
+			it( "takes a sign-in without a userHandle when the options named the user", () => {
+				var answer = key.get( rp.signInOptions( sessionData, "1" ) )
+				structDelete( answer, "userHandle" )
+				expect( rp.verify( sessionData, answer ).userId ).toBe( "1" )
+			} )
+
 			it( "refuses a userHandle that isn't the passkey's user", () => {
 				var answer = key.get( rp.signInOptions( sessionData ) )
 				answer.userHandle = "Mg"
@@ -481,7 +493,8 @@ component extends="testbox.system.BaseSpec" {
 				var key = fake();
 				store.add( { credentialId: key.getCredentialId(), userId: "1", publicKey: "bm90IGEga2V5", algorithm: -7, signCount: 0, transports: [], name: "Broken" } );
 				var sessionData = {};
-				refused( rp, sessionData, key.get( rp.signInOptions( sessionData ) ), "key can't be read" );
+				// named user: this key was never registered, so it has no userHandle to send
+				refused( rp, sessionData, key.get( rp.signInOptions( sessionData, "1" ) ), "key can't be read" );
 			} );
 
 			it( "starts over when the session's challenge slot holds something else", () => {

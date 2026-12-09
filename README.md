@@ -228,6 +228,7 @@ On **sign-in**, the same challenge, origin, rpId and flag checks apply, plus:
 - The credential is on file.
 - It belongs to the expected user, if one was given, and matches `userHandle`, if the browser sent one.
 - Its algorithm is still one of the accepted `algorithms`.
+- When the options named no user, the answer carries a `userHandle`, and it's the passkey's user.
 - The signature over `authenticatorData ‖ SHA-256(clientDataJSON)` verifies.
 - The signature counter moves forward, unless it's 0 and always has been (most passkeys always send 0). A counter that stays put, goes backwards or drops to 0 suggests a cloned key. The store saves the new counter only if it's still ahead, so two sign-ins racing with one counter can't both succeed.
 
