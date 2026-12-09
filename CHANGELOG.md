@@ -1,5 +1,9 @@
 # Changelog
 
+**Unreleased**
+- Runs on BoxLang 1+ with `bx-compat-cfml`. The test harness has a `server-boxlang@1.json`,
+  CI runs the specs on it too, and the suite passes there with no code changes.
+
 **0.2.0**
 - `register()` and `verify()` report `backupEligible` and `backedUp` (from bx-passkeys 0.3.0).
   They're added to what `register()` returns, not stored.
