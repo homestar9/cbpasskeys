@@ -1,5 +1,9 @@
 # Changelog
 
+**Unreleased**
+- Registration refuses an RSA key under 2048 bits, or with an even exponent or one below 3.
+  RSA passkeys already on file keep signing in.
+
 **0.2.0**
 - `register()` and `verify()` report `backupEligible` and `backedUp` (from bx-passkeys 0.3.0).
   They're added to what `register()` returns, not stored.
