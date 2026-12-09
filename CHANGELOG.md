@@ -1,6 +1,6 @@
 # Changelog
 
-**Unreleased**
+**0.2.0**
 - `register()` and `verify()` report `backupEligible` and `backedUp` (from bx-passkeys 0.3.0).
   They're added to what `register()` returns, not stored.
 - An answer that says it's backed up but not backup eligible is refused, at registration and sign-in.
