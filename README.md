@@ -219,7 +219,7 @@ On **registration**:
 - `clientDataJSON` has type `webauthn.create`, an allowed origin, and isn't from a cross-origin frame.
 - `authenticatorData` carries the SHA-256 of the rpId, the user-present flag (and the user-verified flag when that's required), backup flags that make sense together (backed up only if backup eligible), and attested credential data.
 - The credential id matches the one in `authenticatorData` and is at most 1023 bytes. It's stored in canonical base64url, whatever padding the browser sent.
-- `authenticatorData` carries the COSE key, which is one of the accepted algorithms and can be read. When the browser also sends an SPKI key, it must be the same key.
+- `authenticatorData` carries the COSE key, which is one of the accepted algorithms and can be read. An RSA key is at least 2048 bits, with an odd exponent of 3 or more. When the browser also sends an SPKI key, it must be the same key.
 - The user is still under `maxPerUser`.
 - The passkey isn't already registered to another user.
 
@@ -228,6 +228,7 @@ On **sign-in**, the same challenge, origin, rpId and flag checks apply, plus:
 - The credential is on file.
 - It belongs to the expected user, if one was given, and matches `userHandle`, if the browser sent one.
 - Its algorithm is still one of the accepted `algorithms`.
+- When the options named no user, the answer carries a `userHandle`, and it's the passkey's user.
 - The signature over `authenticatorData ‖ SHA-256(clientDataJSON)` verifies.
 - The signature counter moves forward, unless it's 0 and always has been (most passkeys always send 0). A counter that stays put, goes backwards or drops to 0 suggests a cloned key. The store saves the new counter only if it's still ahead, so two sign-ins racing with one counter can't both succeed.
 

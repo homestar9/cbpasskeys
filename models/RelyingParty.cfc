@@ -258,6 +258,10 @@ component accessors="true" {
 		if ( len( held.userId ) && compare( held.userId, userId ) != 0 ) {
 			invalid( "That passkey belongs to another account" );
 		}
+		// WebAuthn 7.2 step 6: when the options named no user, the authenticator must say whose passkey it is
+		if ( !len( held.userId ) && !len( fieldOf( arguments.answer, "userHandle" ) ) ) {
+			invalid( "That passkey didn't say whose it is. Try again." );
+		}
 		if ( len( fieldOf( arguments.answer, "userHandle" ) ) ) {
 			var handle = charsetEncode( decodeField( arguments.answer, "userHandle" ), "utf-8" );
 			if ( compare( handle, userId ) != 0 ) {
