@@ -41,7 +41,16 @@ component {
 			if ( !isBinary( n ) || !isBinary( e ) ) {
 				invalid( "That passkey's RSA key is incomplete" );
 			}
-			var spec = createObject( "java", "java.security.spec.RSAPublicKeySpec" ).init( unsignedInteger( n ), unsignedInteger( e ) );
+			var modulus = unsignedInteger( n );
+			var exponent = unsignedInteger( e );
+			// FIDO and NIST both set 2048 bits as the floor; an even exponent, or 1, isn't a real RSA key
+			if ( modulus.bitLength() < 2048 ) {
+				invalid( "That passkey's RSA key is too short" );
+			}
+			if ( !exponent.testBit( javacast( "int", 0 ) ) || exponent.bitLength() < 2 ) {
+				invalid( "That passkey's RSA key is malformed" );
+			}
+			var spec = createObject( "java", "java.security.spec.RSAPublicKeySpec" ).init( modulus, exponent );
 			var rsaKey = createObject( "java", "java.security.KeyFactory" ).getInstance( "RSA" ).generatePublic( spec );
 			return { algorithm: -257, spki: viaInterface( rsaKey, "java.security.Key", "getEncoded" ) };
 		}
